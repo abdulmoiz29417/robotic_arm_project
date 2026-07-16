@@ -1,0 +1,10 @@
+# SolveIK.srv
+# Request a joint-space solution for a target end-effector pose.
+
+geometry_msgs/Point target_position
+bool use_orientation
+geometry_msgs/Quaternion target_orientation
+---
+float64[] joint_angles
+bool success
+float64 position_error

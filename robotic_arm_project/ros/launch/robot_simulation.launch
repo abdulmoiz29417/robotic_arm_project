@@ -1,0 +1,59 @@
+<?xml version="1.0"?>
+<!--
+  robot_simulation.launch
+  ========================
+  Brings up the full simulated pipeline:
+    1. Loads the URDF (via xacro) onto the parameter server.
+    2. Spawns the robot in Gazebo (physics simulation, gravity, contacts).
+    3. Starts robot_state_publisher (TF tree from /joint_states).
+    4. Starts RViz pre-configured to display the robot, TF frames, and the
+       planned trajectory markers published by trajectory_publisher.py.
+    5. Starts the ik_node.py service and trajectory_publisher.py action
+       server that bridge the Python planning stack (src/) into ROS topics
+       and services.
+
+  Usage:
+      roslaunch robotic_arm_project robot_simulation.launch
+      roslaunch robotic_arm_project robot_simulation.launch gui:=true
+-->
+<launch>
+  <arg name="gui" default="true" doc="Launch Gazebo GUI"/>
+  <arg name="rvizconfig" default="$(find robotic_arm_project)/ros/rviz/arm_view.rviz"/>
+
+  <!-- Load robot description -->
+  <param name="robot_description"
+         command="$(find xacro)/xacro '$(find robotic_arm_project)/ros/urdf/robotic_arm.urdf.xacro'"/>
+
+  <!-- Start Gazebo -->
+  <include file="$(find gazebo_ros)/launch/empty_world.launch">
+    <arg name="gui" value="$(arg gui)"/>
+    <arg name="paused" value="false"/>
+    <arg name="use_sim_time" value="true"/>
+  </include>
+
+  <!-- Spawn the robot model into Gazebo -->
+  <node name="spawn_robotic_arm" pkg="gazebo_ros" type="spawn_model"
+        args="-urdf -model robotic_arm -param robot_description -z 0.0"
+        output="screen"/>
+
+  <!-- Controller manager / joint trajectory controllers -->
+  <rosparam file="$(find robotic_arm_project)/ros/config/joint_controllers.yaml" command="load"/>
+  <node name="controller_spawner" pkg="controller_manager" type="spawner"
+        respawn="false" output="screen"
+        args="joint_state_controller
+              joint1_position_controller joint2_position_controller
+              joint3_position_controller joint4_position_controller
+              joint5_position_controller joint6_position_controller"/>
+
+  <!-- TF broadcast from joint states -->
+  <node name="robot_state_publisher" pkg="robot_state_publisher"
+        type="robot_state_publisher" output="screen"/>
+
+  <!-- Planning bridge: exposes /plan_arm_motion service backed by src/ -->
+  <node name="ik_node" pkg="robotic_arm_project" type="ik_node.py" output="screen"/>
+  <node name="trajectory_publisher" pkg="robotic_arm_project"
+        type="trajectory_publisher.py" output="screen"/>
+
+  <!-- RViz visualization -->
+  <node name="rviz" pkg="rviz" type="rviz" args="-d $(arg rvizconfig)" output="screen"/>
+</launch>

@@ -1,0 +1,25 @@
+Panels:
+  - Class: rviz/Displays
+    Name: Displays
+Visualization Manager:
+  Displays:
+    - Class: rviz/Grid
+      Name: Grid
+      Plane: XY
+      CellSize: 0.1
+    - Class: rviz/RobotModel
+      Name: RobotModel
+      Robot Description: robot_description
+    - Class: rviz/TF
+      Name: TF
+      Show Names: true
+    - Class: rviz/Marker
+      Name: PlannedPath
+      Marker Topic: /robotic_arm/planned_path_marker
+  Global Options:
+    Fixed Frame: base_link
+    Background Color: 48; 48; 48
+  Value: true
+Window Geometry:
+  Height: 900
+  Width: 1400

@@ -1,0 +1,189 @@
+<?xml version="1.0"?>
+<!--
+  robotic_arm.urdf.xacro
+  =======================
+  URDF/Xacro description of the simulated 6-axis robotic arm, matching the
+  DH parameters defined in src/robot_config.py. This model is consumed by:
+    - RViz, for visualization of joint states / TF tree
+    - Gazebo, for physics simulation (gravity, inertia, actuator dynamics,
+      and contact-based collision - a higher-fidelity complement to the
+      analytic capsule collision checker used by the offline planner)
+    - robot_state_publisher, to broadcast TF frames from joint states
+
+  Link lengths mirror DH_PARAMS in robot_config.py (a, d values).
+-->
+<robot name="robotic_arm" xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <material name="arm_grey">
+    <color rgba="0.55 0.55 0.58 1.0"/>
+  </material>
+  <material name="joint_orange">
+    <color rgba="0.9 0.45 0.1 1.0"/>
+  </material>
+
+  <xacro:macro name="link_inertial" params="mass ixx iyy izz">
+    <inertial>
+      <mass value="${mass}"/>
+      <inertia ixx="${ixx}" ixy="0.0" ixz="0.0"
+               iyy="${iyy}" iyz="0.0" izz="${izz}"/>
+    </inertial>
+  </xacro:macro>
+
+  <!-- ============================ BASE ============================ -->
+  <link name="base_link">
+    <visual>
+      <geometry><cylinder radius="0.09" length="0.05"/></geometry>
+      <material name="arm_grey"/>
+    </visual>
+    <collision>
+      <geometry><cylinder radius="0.09" length="0.05"/></geometry>
+    </collision>
+    <xacro:link_inertial mass="2.0" ixx="0.01" iyy="0.01" izz="0.01"/>
+  </link>
+
+  <!-- ============================ LINK 1 (base riser, joint1 axis) === -->
+  <joint name="joint1" type="revolute">
+    <parent link="base_link"/>
+    <child link="link1"/>
+    <origin xyz="0 0 0.1625" rpy="0 0 0"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="-6.2832" upper="6.2832" effort="150" velocity="3.1416"/>
+  </joint>
+  <link name="link1">
+    <visual>
+      <geometry><cylinder radius="0.07" length="0.10"/></geometry>
+      <material name="joint_orange"/>
+    </visual>
+    <collision><geometry><cylinder radius="0.07" length="0.10"/></geometry></collision>
+    <xacro:link_inertial mass="3.7" ixx="0.02" iyy="0.02" izz="0.02"/>
+  </link>
+
+  <!-- ============================ LINK 2 (shoulder, a=-0.425) ======== -->
+  <joint name="joint2" type="revolute">
+    <parent link="link1"/>
+    <child link="link2"/>
+    <origin xyz="0 0 0" rpy="1.5708 0 0"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="-3.1416" upper="3.1416" effort="150" velocity="3.1416"/>
+  </joint>
+  <link name="link2">
+    <visual>
+      <origin xyz="-0.2125 0 0" rpy="0 1.5708 0"/>
+      <geometry><cylinder radius="0.06" length="0.425"/></geometry>
+      <material name="arm_grey"/>
+    </visual>
+    <collision>
+      <origin xyz="-0.2125 0 0" rpy="0 1.5708 0"/>
+      <geometry><cylinder radius="0.06" length="0.425"/></geometry>
+    </collision>
+    <xacro:link_inertial mass="8.4" ixx="0.13" iyy="0.13" izz="0.02"/>
+  </link>
+
+  <!-- ============================ LINK 3 (elbow, a=-0.3922) ========== -->
+  <joint name="joint3" type="revolute">
+    <parent link="link2"/>
+    <child link="link3"/>
+    <origin xyz="-0.425 0 0" rpy="0 0 0"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="-3.1416" upper="3.1416" effort="150" velocity="3.1416"/>
+  </joint>
+  <link name="link3">
+    <visual>
+      <origin xyz="-0.1961 0 0" rpy="0 1.5708 0"/>
+      <geometry><cylinder radius="0.05" length="0.3922"/></geometry>
+      <material name="joint_orange"/>
+    </visual>
+    <collision>
+      <origin xyz="-0.1961 0 0" rpy="0 1.5708 0"/>
+      <geometry><cylinder radius="0.05" length="0.3922"/></geometry>
+    </collision>
+    <xacro:link_inertial mass="2.3" ixx="0.03" iyy="0.03" izz="0.01"/>
+  </link>
+
+  <!-- ============================ LINK 4 (wrist 1) =================== -->
+  <joint name="joint4" type="revolute">
+    <parent link="link3"/>
+    <child link="link4"/>
+    <origin xyz="-0.3922 0 0.1333" rpy="1.5708 0 0"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="-6.2832" upper="6.2832" effort="28" velocity="6.2832"/>
+  </joint>
+  <link name="link4">
+    <visual>
+      <geometry><cylinder radius="0.045" length="0.10"/></geometry>
+      <material name="arm_grey"/>
+    </visual>
+    <collision><geometry><cylinder radius="0.045" length="0.10"/></geometry></collision>
+    <xacro:link_inertial mass="1.2" ixx="0.005" iyy="0.005" izz="0.005"/>
+  </link>
+
+  <!-- ============================ LINK 5 (wrist 2) =================== -->
+  <joint name="joint5" type="revolute">
+    <parent link="link4"/>
+    <child link="link5"/>
+    <origin xyz="0 -0.0997 0" rpy="-1.5708 0 0"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="-6.2832" upper="6.2832" effort="28" velocity="6.2832"/>
+  </joint>
+  <link name="link5">
+    <visual>
+      <geometry><cylinder radius="0.045" length="0.10"/></geometry>
+      <material name="joint_orange"/>
+    </visual>
+    <collision><geometry><cylinder radius="0.045" length="0.10"/></geometry></collision>
+    <xacro:link_inertial mass="1.2" ixx="0.005" iyy="0.005" izz="0.005"/>
+  </link>
+
+  <!-- ============================ LINK 6 (wrist 3 / flange) =========== -->
+  <joint name="joint6" type="revolute">
+    <parent link="link5"/>
+    <child link="link6"/>
+    <origin xyz="0 0.0996 0" rpy="0 0 0"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="-6.2832" upper="6.2832" effort="28" velocity="6.2832"/>
+  </joint>
+  <link name="link6">
+    <visual>
+      <geometry><cylinder radius="0.04" length="0.03"/></geometry>
+      <material name="arm_grey"/>
+    </visual>
+    <collision><geometry><cylinder radius="0.04" length="0.03"/></geometry></collision>
+    <xacro:link_inertial mass="0.35" ixx="0.001" iyy="0.001" izz="0.001"/>
+  </link>
+
+  <!-- ======================= END-EFFECTOR / TOOL FRAME ================ -->
+  <joint name="tool0_joint" type="fixed">
+    <parent link="link6"/>
+    <child link="tool0"/>
+    <origin xyz="0 0 0.02" rpy="0 0 0"/>
+  </joint>
+  <link name="tool0"/>
+
+  <!-- ======================= Gazebo physics + ros_control ============= -->
+  <gazebo>
+    <plugin name="gazebo_ros_control" filename="libgazebo_ros_control.so">
+      <robotNamespace>/robotic_arm</robotNamespace>
+    </plugin>
+  </gazebo>
+
+  <xacro:macro name="transmission_block" params="joint_name">
+    <transmission name="${joint_name}_trans">
+      <type>transmission_interface/SimpleTransmission</type>
+      <joint name="${joint_name}">
+        <hardwareInterface>hardware_interface/PositionJointInterface</hardwareInterface>
+      </joint>
+      <actuator name="${joint_name}_motor">
+        <hardwareInterface>hardware_interface/PositionJointInterface</hardwareInterface>
+        <mechanicalReduction>1</mechanicalReduction>
+      </actuator>
+    </transmission>
+  </xacro:macro>
+
+  <xacro:transmission_block joint_name="joint1"/>
+  <xacro:transmission_block joint_name="joint2"/>
+  <xacro:transmission_block joint_name="joint3"/>
+  <xacro:transmission_block joint_name="joint4"/>
+  <xacro:transmission_block joint_name="joint5"/>
+  <xacro:transmission_block joint_name="joint6"/>
+
+</robot>

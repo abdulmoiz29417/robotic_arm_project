@@ -1,0 +1,39 @@
+# joint_controllers.yaml
+# =======================
+# ros_control PID / controller configuration for the 6 revolute joints.
+# Loaded by robot_simulation.launch before spawning controller_manager
+# controllers.
+
+joint_state_controller:
+  type: joint_state_controller/JointStateController
+  publish_rate: 100
+
+joint1_position_controller:
+  type: position_controllers/JointPositionController
+  joint: joint1
+  pid: {p: 200.0, i: 1.0, d: 15.0}
+
+joint2_position_controller:
+  type: position_controllers/JointPositionController
+  joint: joint2
+  pid: {p: 400.0, i: 2.0, d: 30.0}
+
+joint3_position_controller:
+  type: position_controllers/JointPositionController
+  joint: joint3
+  pid: {p: 300.0, i: 1.5, d: 20.0}
+
+joint4_position_controller:
+  type: position_controllers/JointPositionController
+  joint: joint4
+  pid: {p: 100.0, i: 0.5, d: 8.0}
+
+joint5_position_controller:
+  type: position_controllers/JointPositionController
+  joint: joint5
+  pid: {p: 100.0, i: 0.5, d: 8.0}
+
+joint6_position_controller:
+  type: position_controllers/JointPositionController
+  joint: joint6
+  pid: {p: 50.0, i: 0.2, d: 5.0}
